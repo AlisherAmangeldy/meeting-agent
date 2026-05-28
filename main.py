@@ -52,3 +52,23 @@ def transcribe_demo():
     return {
         "transcript": "John will finish API integration by Friday. Sarah will prepare UI redesign next week. Deployment planning is still unclear."
     }
+
+
+@app.post("/transcribe_file")
+async def transcribe_file(file: UploadFile = File(...)):
+    suffix = os.path.splitext(file.filename)[1] or ".mp3"
+
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_audio:
+        temp_audio.write(await file.read())
+        temp_path = temp_audio.name
+
+    try:
+        segments, info = model.transcribe(temp_path, language="ru")
+        transcript = " ".join(segment.text.strip() for segment in segments)
+    except Exception as e:
+        os.remove(temp_path)
+        return {"error": f"Transcription failed: {str(e)}"}
+
+    os.remove(temp_path)
+
+    return {"transcript": transcript}
