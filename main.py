@@ -46,3 +46,9 @@ async def transcribe_base64(data: AudioInput):
 
     os.remove(temp_path)
     return {"transcript": transcript}
+
+@app.post("/transcribe_demo")
+def transcribe_demo():
+    return {
+        "transcript": "John will finish API integration by Friday. Sarah will prepare UI redesign next week. Deployment planning is still unclear."
+    }
